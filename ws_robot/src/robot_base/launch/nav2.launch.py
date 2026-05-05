@@ -1,14 +1,26 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import SetRemap
 
 def generate_launch_description():
     pkg_share = get_package_share_directory('robot_base')
-    nav2_params_file = os.path.join(pkg_share, 'config', 'mppi_params.yaml')
-    map_file = os.path.join(pkg_share, 'maps', 'final_map11.yaml')
+    map_file = os.path.join(pkg_share, 'maps', 'final_map1.yaml')
+
+    planner_arg = DeclareLaunchArgument(
+        'planner',
+        default_value='mppi',
+        description='Local planner to use: mppi or dwb'
+    )
+
+    planner = LaunchConfiguration('planner')
+    nav2_params_file = PythonExpression([
+        '"', os.path.join(pkg_share, 'config', ''), '" + ',
+        '"mppi_params.yaml" if "', planner, '" == "mppi" else "DWB_params.yaml"'
+    ])
 
     nav2_launch = os.path.join(
         get_package_share_directory('nav2_bringup'),
@@ -23,6 +35,7 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
+        planner_arg,
         SetRemap('/cmd_vel', '/diff_drive_controller/cmd_vel_unstamped'),
 
         IncludeLaunchDescription(
