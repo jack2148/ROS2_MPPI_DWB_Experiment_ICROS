@@ -85,7 +85,7 @@ controller_server:
     odom_topic: /odometry/filtered
     use_sim_time: false
     transform_tolerance: 0.5
-    controller_frequency: 10.0
+    controller_frequency: 20.0
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.0
     min_theta_velocity_threshold: 0.001
@@ -112,7 +112,7 @@ controller_server:
       min_vel_y: 0.0
       max_vel_x: 0.4
       max_vel_y: 0.0
-      max_vel_theta: 0.8
+      max_vel_theta: 1.0
       min_speed_xy: 0.0
       max_speed_xy: 0.4
       min_speed_theta: 0.05
@@ -304,7 +304,7 @@ velocity_smoother:
     max_velocity: [0.4, 0.0, 0.8]
     min_velocity: [-0.4, 0.0, -0.8]
     max_accel: [1.0, 0.0, 1.0]
-    max_decel: [-1.0, 0.0, -1.0]
+    max_decel: [-0.2, 0.0, -0.2]
     odom_duration: 0.1
     deadband_velocity: [0.0, 0.0, 0.0]
     velocity_timeout: 1.0
