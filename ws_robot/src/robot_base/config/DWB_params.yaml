@@ -112,7 +112,7 @@ controller_server:
       min_vel_y: 0.0
       max_vel_x: 0.4
       max_vel_y: 0.0
-      max_vel_theta: 0.8
+      max_vel_theta: 0.6
       min_speed_xy: 0.0
       max_speed_xy: 0.4
       min_speed_theta: 0.05
@@ -131,7 +131,7 @@ controller_server:
       linear_granularity: 0.05
       angular_granularity: 0.025
       transform_tolerance: 0.5
-      xy_goal_tolerance: 0.1
+      xy_goal_tolerance: 0.25
       trans_stopped_velocity: 0.05
       short_circuit_trajectory_evaluation: true
       stateful: true
@@ -269,7 +269,7 @@ bt_navigator_rclcpp_node:
 behavior_server:
   ros__parameters:
     use_sim_time: false
-    transform_tolerance: 0.3
+    transform_tolerance: 0.5
     global_frame: odom
     robot_base_frame: base_footprint
     costmap_topic: local_costmap/costmap_raw
@@ -301,8 +301,8 @@ velocity_smoother:
     smoothing_frequency: 15.0
     scale_velocities: false
     feedback: "OPEN_LOOP"
-    max_velocity: [0.4, 0.0, 0.8]
-    min_velocity: [-0.4, 0.0, -0.8]
+    max_velocity: [0.4, 0.0, 0.6]
+    min_velocity: [-0.4, 0.0, -0.6]
     max_accel: [1.0, 0.0, 1.0]
     max_decel: [-1.0, 0.0, -1.0]
     odom_duration: 0.1

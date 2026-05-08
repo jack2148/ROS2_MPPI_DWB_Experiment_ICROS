@@ -19,7 +19,7 @@ def generate_launch_description():
     planner = LaunchConfiguration('planner')
     nav2_params_file = PythonExpression([
         '"', os.path.join(pkg_share, 'config', ''), '" + ',
-        '"mppi_params.yaml" if "', planner, '" == "mppi" else "DWB_params.yaml"'
+        '("mppi_params.yaml" if "', planner, '" == "mppi" else "DWB_params.yaml")'
     ])
 
     nav2_launch = os.path.join(
