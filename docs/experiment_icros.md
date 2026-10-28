@@ -1,5 +1,7 @@
 # ICROS 실험 가이드: DWB vs MPPI 성능 비교
 
+> **Historical planning document.** Some planned conditions differ from the final executed ICROS experiment. For the reported experiment configuration and results, see [result/experiment_result.md](../result/experiment_result.md). In particular, the S1 plan below places an obstacle 1.5–2 m ahead, while the result document reports a person obstacle about 3.0 m from the start. The `~/navigation_stack_lab` paths below also record the former workspace layout; they are not paths within this checkout.
+
 ## 실험 개요
 
 | 항목 | 내용 |

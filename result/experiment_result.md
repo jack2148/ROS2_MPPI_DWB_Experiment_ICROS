@@ -70,18 +70,18 @@
 ### S1 분석
 
 **MPPI**
-- stochastic sampling 기반으로 costmap high-cost 영역도 탐색 → 장애물 왼쪽 통로(0.69m 여유) 통과 성공
+- 기록된 5회 주행에서 장애물 왼쪽 통로(보고된 0.69m 여유)를 통과
 - Min obstacle distance 0.392m → 실제로 장애물 근접 통과 확인
 - 목표 도달 오차 0.070 ± 0.014m (오차율 0.84%), yaw 3.83 ± 0.68deg → 정밀 도달
 
 **DWB**
-- inflation_radius 0.5m 적용 시 왼쪽 통로 유효 폭 0.25m (= 1.25 - 0.5 - 0.5) → 로봇 반지름 0.28m 미만
-- costmap gradient 기반 trajectory scoring이 통로를 blocked로 판단 → x≈2.7m 지점 정지
-- wz variance 0.0031 rad²/s² (MPPI의 1/11) → 거의 움직이지 않았음을 정량적으로 확인
-- DWB가 더 높은 CPU(26.4%)를 사용하고도 실패 → 연산 효율도 MPPI 우위
+- inflation_radius 0.5m를 양쪽에 적용한 단순 폭 계산은 0.25m (= 1.25 - 0.5 - 0.5)이다. 이 계산만으로 실제 충돌 가능 경로 또는 planner 내부 판단을 확정할 수 없다.
+- 이 설정에서 DWB는 x≈2.7m 지점에 정지했다. 통로를 blocked로 평가한 내부 원인은 공개된 요약만으로 확정할 수 없다.
+- wz variance 0.0031 rad²/s² (MPPI의 약 1/11)는 각속도 변화가 작았음을 보여주며, 단독으로 선형 이동 여부를 입증하지는 않는다.
+- 이 조건에서 기록된 DWB CPU 평균은 26.4%, MPPI는 23.4%였다. 이 두 평균만으로 일반적인 연산 효율 우위는 판단할 수 없다.
 
 **논문 기술 문구**
-> "DWB failed to navigate the corridor in all 5 trials, as the inflated obstacle rendered the passage geometrically infeasible for its costmap-based trajectory scoring. The extremely low angular velocity variance (0.0031 rad²/s²) confirms that the robot remained nearly stationary in front of the obstacle. MPPI successfully traversed the same corridor via stochastic trajectory sampling, achieving a mean goal position error of 0.070 ± 0.014 m (0.84%) and a mean yaw error of 3.83 ± 0.68°."
+> "In this tested corridor setup, DWB did not reach the goal in any of five runs and stopped near the obstacle, while MPPI completed all five runs. MPPI's reported mean goal position error was 0.070 ± 0.014 m and its mean yaw error was 3.83 ± 0.68°. These observations describe the tested configurations, not a general property of either planner."
 
 ![Fig 1](figures/fig1_path_comparison.png)
 ![Fig 2](figures/fig2_wz_cpu.png)
@@ -143,11 +143,11 @@
 - 5회 전부 회전 구간 **주행 성공**
 - 평균 도달 시간 18.3 ± 0.6s — MPPI(19.7s)보다 **1.4s 빠름**
 - 단, pos_err 0.172 ± 0.008m로 MPPI 대비 정밀도 낮음 (약 1.8배 차이)
-- yaw_err 표준편차 **6.40deg** (MPPI 1.82deg의 3.5배) → goal 근처에서 방향 수렴 불안정
+- yaw_err 표준편차 **6.40deg** (MPPI 1.82deg의 약 3.5배) → 이 5회에서는 DWB의 방향 오차가 더 크게 분산됨
 - RotateToGoal critic이 yaw 정렬 시도 중 position 이탈을 반복하는 진동 현상 발생
 
 **논문 기술 문구**
-> "In S2, both planners successfully navigated the turn corridor. DWB reached the goal vicinity faster (18.3 ± 0.6 s vs 19.7 ± 0.1 s), but with lower positional accuracy (0.172 ± 0.008 m vs 0.097 ± 0.022 m) and significantly higher yaw error variance (6.40° vs 1.82°). MPPI demonstrated more precise and stable goal convergence across all trials."
+> "In S2, both planners completed all five runs. DWB had a shorter reported mean time-to-goal (18.3 ± 0.6 s vs 19.7 ± 0.1 s), while MPPI had a lower reported mean goal position error (0.097 ± 0.022 m vs 0.172 ± 0.008 m). The yaw-error standard deviations were 1.82° for MPPI and 6.40° for DWB. MPPI Run 05 used a TF fallback, which limits interpretation of that run's position error."
 
 ![Fig 3](figures/fig3_s2_path_comparison.png)
 ![Fig 4](figures/fig4_s2_wz_cpu.png)
@@ -170,13 +170,13 @@
 
 ### 핵심 결론
 
-1. **S1**: DWB는 costmap 기반 trajectory scoring의 구조적 한계로 장애물 회피 완전 실패. MPPI는 sampling 기반으로 high-cost 영역을 탐색하여 성공.
+1. **S1**: 테스트한 장애물 배치와 설정에서 DWB는 5회 모두 목표에 도달하지 못했고, MPPI는 5회 모두 목표에 도달했다. 기록만으로 DWB 알고리즘 전반의 구조적 한계를 단정하지 않는다.
 
-2. **S2**: 두 플래너 모두 회전 구간 주행에는 성공. DWB가 1.4s 빠르게 목적지 근처 도달했으나, MPPI가 더 높은 goal 정밀도(pos 0.097m vs 0.172m)와 안정적인 yaw 수렴(std 1.82° vs 6.40°)을 보임.
+2. **S2**: 두 플래너 모두 5회 주행에 성공했다. DWB의 평균 도달 시간이 1.4s 짧았고, MPPI의 보고된 평균 목표 위치 오차는 더 작았다(0.097m vs 0.172m). MPPI Run 05는 TF fallback 계산이므로 해당 위치 오차 해석에 주의가 필요하다.
 
-3. **CPU**: DWB가 두 시나리오 모두 MPPI 대비 높은 CPU를 사용하면서도 성능은 낮음 → 연산 효율도 MPPI 우위.
+3. **CPU**: 보고된 평균 CPU 사용률은 두 시나리오에서 DWB가 MPPI보다 높았다. 그러나 S2에서는 DWB의 평균 도달 시간이 더 짧았으므로 이 수치만으로 일반적인 연산 효율 우위를 주장하지 않는다.
 
-4. **결론**: MPPI는 sampling 기반 최적화로 DWB 대비 복잡한 환경에서의 장애물 회피와 정밀한 goal 도달 모두에서 우위를 보인다.
+4. **결론**: 이 로봇의 두 시나리오와 설정에서는 MPPI가 S1 목표 도달과 S2 목표 위치 오차에서 더 좋은 관측값을 보였다. 플래너 전반의 우열이나 다른 환경으로의 일반화는 이 실험으로 확정하지 않는다.
 
 ---
 
